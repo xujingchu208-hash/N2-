@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>N2 助詞練習</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&family=Noto+Serif+JP:wght@500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#F7F7F5;font-family:'Noto Sans JP',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px 60px;color:#1A1A1A;}
+/* Header */
+.header{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+.header-left .label{font-size:11px;letter-spacing:.14em;color:#888;text-transform:uppercase;margin-bottom:3px;}
+.header-left .title{font-size:22px;font-weight:700;letter-spacing:-.01em;}
+.score-box{text-align:right;}
+.score-box .slabel{font-size:11px;color:#888;margin-bottom:2px;}
+.score-box .snum{font-size:26px;font-weight:700;}
+.score-box .sden{font-size:11px;color:#888;margin-top:1px;}
+/* Progress */
+.progress-bar{width:100%;max-width:460px;height:3px;background:#E4E4E0;border-radius:2px;overflow:hidden;margin-bottom:20px;}
+.progress-fill{height:100%;border-radius:2px;transition:width .5s ease,background .4s;}
+/* Mode selector */
+.mode-wrap{width:100%;max-width:460px;display:flex;gap:8px;margin-bottom:20px;}
+.mode-btn{flex:1;padding:9px 4px;border-radius:50px;font-size:12px;font-weight:600;font-family:'Noto Sans JP',sans-serif;border:1.5px solid #E4E4E0;background:#fff;color:#888;cursor:pointer;transition:all .2s;letter-spacing:.02em;-webkit-tap-highlight-color:transparent;}
+.mode-btn.active{background:#1A1A1A;border-color:#1A1A1A;color:#fff;}
+.mode-btn.wrong-active{background:#C0392B;border-color:#C0392B;color:#fff;}
+.mode-btn:disabled{opacity:.4;cursor:default;}
+/* Card */
+.card{width:100%;max-width:460px;background:#fff;border-radius:22px;padding:26px 22px;box-shadow:0 2px 20px rgba(0,0,0,.07);min-height:280px;opacity:0;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease;}
+.card.show{opacity:1;transform:translateY(0);}
+/* Badge */
+.badge{display:flex;align-items:center;justify-content:space-between;background:#E8F2EC;border-radius:20px;padding:5px 12px;margin-bottom:18px;}
+.badge.wrong-badge{background:#FDECEA;}
+.badge span{font-size:11px;font-weight:600;letter-spacing:.06em;color:#4A7C59;}
+.badge.wrong-badge span{color:#C0392B;}
+.badge .qnum{font-size:11px;font-weight:600;}
+/* Sentence */
+.sentence{font-family:'Noto Serif JP',serif;font-size:19px;line-height:2;margin-bottom:10px;word-break:break-all;}
+.blank{display:inline-block;min-width:42px;border-bottom:2.5px solid #1A1A1A;text-align:center;font-weight:700;padding:0 4px;transition:color .3s,border-color .3s;color:transparent;}
+.blank.revealed{color:#4A7C59;border-color:#4A7C59;}
+/* Translation */
+.translation{font-size:12px;color:#999;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid #EAEAE6;line-height:1.7;min-height:20px;transition:color .3s;}
+.translation.shown{color:#666;}
+/* Options */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.opt{border:1.5px solid #E4E4E0;background:#fff;border-radius:13px;padding:13px 8px;font-size:19px;font-weight:600;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s;outline:none;color:#1A1A1A;-webkit-tap-highlight-color:transparent;}
+.opt:active:not(:disabled){transform:scale(.97);}
+.opt.correct{background:#E8F2EC;border-color:#4A7C59;color:#4A7C59;}
+.opt.wrong{background:#FDECEA;border-color:#C0392B;color:#C0392B;}
+.opt.faded{color:#CCC;border-color:#EAEAE6;}
+.opt:disabled{cursor:default;}
+/* Explanation */
+.explanation{margin-top:16px;padding:13px 15px;border-radius:13px;font-size:13px;line-height:1.8;animation:fadeUp .3s ease;}
+.explanation.correct-bg{background:#E8F2EC;}
+.explanation.wrong-bg{background:#FDECEA;}
+.exp-label{font-weight:700;margin-bottom:4px;font-size:13px;}
+.exp-label.c{color:#4A7C59;}
+.exp-label.w{color:#C0392B;}
+/* Next */
+.next-wrap{margin-top:20px;display:flex;justify-content:center;animation:fadeUp .3s ease;}
+.next-btn{background:#1A1A1A;color:#fff;border:none;border-radius:50px;padding:13px 38px;font-size:14px;font-weight:600;font-family:'Noto Sans JP',sans-serif;cursor:pointer;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;}
+.next-btn:active{background:#444;}
+/* Done screen */
+.done-card{text-align:center;padding:36px 20px;}
+.done-emoji{font-size:52px;margin-bottom:14px;}
+.done-title{font-size:20px;font-weight:700;margin-bottom:8px;}
+.done-sub{font-size:14px;color:#888;margin-bottom:24px;line-height:1.9;}
+.done-actions{display:flex;flex-direction:column;gap:10px;align-items:center;}
+.btn-green{background:#4A7C59;color:#fff;border:none;border-radius:50px;padding:12px 32px;font-size:14px;font-weight:600;font-family:'Noto Sans JP',sans-serif;cursor:pointer;width:220px;}
+.btn-dark{background:#1A1A1A;color:#fff;border:none;border-radius:50px;padding:12px 32px;font-size:14px;font-weight:600;font-family:'Noto Sans JP',sans-serif;cursor:pointer;width:220px;}
+.btn-red{background:#C0392B;color:#fff;border:none;border-radius:50px;padding:12px 32px;font-size:14px;font-weight:600;font-family:'Noto Sans JP',sans-serif;cursor:pointer;width:220px;}
+/* Empty wrong */
+.empty-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:240px;gap:12px;color:#aaa;font-size:14px;}
+.empty-emoji{font-size:40px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="label">日本語 N2</div>
+    <div class="title">助詞練習</div>
+  </div>
+  <div class="score-box" id="scoreBox" style="display:none">
+    <div class="slabel">正解率</div>
+    <div class="snum" id="scoreNum">—</div>
+    <div class="sden" id="scoreDen"></div>
+  </div>
+</div>
+
+<div class="progress-bar" id="progressBar" style="display:none">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="mode-wrap">
+  <button class="mode-btn active" id="btnNormal" onclick="setMode('normal')">📝 练习模式</button>
+  <button class="mode-btn" id="btnWrong" onclick="setMode('wrong')">❌ 错题模式</button>
+</div>
+
+<div class="card" id="card"></div>
+<div id="nextWrap" style="display:none" class="next-wrap">
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">下一题 →</button>
+</div>
+
+<script>
+const ALL_Q = [
+  // ── 複合助詞 に系 ──
+  { s:"この問題___関して、専門家の意見を聞く必要がある。", t:"关于这个问题，有必要听取专家的意见。", a:"に", o:["に","で","を","が"], e:"「に関して」是「关于〜」的意思，是N2常考复合助词，固定搭配「に」。" },
+  { s:"彼女の努力___よって、プロジェクトは成功した。", t:"由于她的努力，项目取得了成功。", a:"に", o:["に","で","が","と"], e:"「によって」表示原因或手段，意为「由于〜・通过〜」，是N2高频复合助词。" },
+  { s:"子供___とって、夏休みは最高の季節だ。", t:"对于孩子来说，暑假是最棒的季节。", a:"に", o:["に","が","と","へ"], e:"「にとって」意为「对〜来说・从〜的立场看」，固定搭配「に」。" },
+  { s:"新しい法律___おいて、個人情報の保護が強化された。", t:"在新法律中，个人信息保护得到了加强。", a:"に", o:["に","で","を","の"], e:"「において」意为「在〜（场合・领域）中」，多用于书面语，N2必考复合助词。" },
+  { s:"社長___対して、直接意見を言うのは勇気がいる。", t:"直接对社长表达意见需要很大的勇气。", a:"に", o:["に","を","と","へ"], e:"「に対して」意为「针对〜・面向〜」，表示对象，固定搭配「に」。" },
+  { s:"彼は試験に合格した___もかかわらず、喜ばなかった。", t:"尽管他通过了考试，却没有表现出高兴。", a:"に", o:["に","が","を","で"], e:"「にもかかわらず」意为「尽管〜」，表示逆接关系，N2必考逆接复合助词。" },
+  { s:"父の反対___めぐって、家族の間で議論が続いた。", t:"围绕父亲的反对意见，家人之间争论不休。", a:"を", o:["を","に","で","と"], e:"「をめぐって」意为「围绕〜」，表示话题中心，固定搭配「を」。" },
+  { s:"彼___言わせれば、その計画は最初から無謀だった。", t:"在他看来，那个计划从一开始就太冒险了。", a:"に", o:["に","が","を","と"], e:"「に言わせれば」是「在〜看来・依〜所见」的意思，固定搭配「に」。" },
+  { s:"この仕事は経験___関係なく、誰でも応募できます。", t:"这份工作无论有无经验，任何人都可以报名。", a:"に", o:["に","と","が","を"], e:"「に関係なく」意为「与〜无关・不管〜」，N2常见复合助词。" },
+  { s:"新製品の開発___あたって、市場調査を徹底的に行った。", t:"在开发新产品之际，进行了彻底的市场调查。", a:"に", o:["に","を","で","と"], e:"「にあたって」意为「在〜之际・做〜时」，表示时机，N2重要复合助词。" },
+  { s:"技術の進歩___ともなって、生活が便利になった。", t:"伴随着技术进步，生活变得更加方便了。", a:"に", o:["に","と","が","を"], e:"「にともなって」意为「随着〜」，表示伴随变化，N2常考复合助词。" },
+  { s:"彼女はピアノ___限らず、バイオリンも弾ける。", t:"她不仅会弹钢琴，还会拉小提琴。", a:"に", o:["に","が","だけ","を"], e:"「に限らず」意为「不限于〜・不只是〜」，固定搭配「に」。" },
+  { s:"先生の指示___従って、全員が静かに並んだ。", t:"遵照老师的指示，所有人安静地排好了队。", a:"に", o:["に","を","が","で"], e:"「に従って」意为「遵照〜・按照〜」，固定搭配「に」，表示依据。" },
+  { s:"彼の成功は努力___加え、運も味方したからだ。", t:"他的成功除了努力之外，运气也帮了他的忙。", a:"に", o:["に","が","と","を"], e:"「に加えて」意为「除〜之外还有」，表示追加，固定搭配「に」。" },
+  { s:"この問題___ついて、グループで話し合った。", t:"关于这个问题，大家分组讨论了一番。", a:"に", o:["に","を","が","と"], e:"「について」意为「关于〜」，是最基本的复合助词之一，固定搭配「に」。" },
+  { s:"環境問題___関する国際会議が来月開かれる。", t:"关于环境问题的国际会议将于下个月召开。", a:"に", o:["に","を","と","が"], e:"「に関する＋名词」是「について的」的连体形，修饰名词时使用。" },
+  { s:"この件___ついては、後日改めてご連絡いたします。", t:"关于此事，日后将再另行与您联系。", a:"に", o:["に","を","が","で"], e:"「については」是「について＋は」，表示话题提示，商务文书中高频出现。" },
+  { s:"締め切り___間に合うように、徹夜で作業した。", t:"为了赶上截止日期，彻夜工作。", a:"に", o:["に","まで","へ","で"], e:"「に間に合う」是固定搭配，「に」表示到达目标・期限。「まで」在此不自然。" },
+  { s:"失敗___懲りず、彼はまたチャレンジした。", t:"不被失败所打倒，他再次发起了挑战。", a:"に", o:["に","を","が","で"], e:"「に懲りる」固定搭配「に」，「失败に懲りず」意为「不因失败而气馁」。" },
+  { s:"彼女の話___よると、その店は閉店したらしい。", t:"据她说，那家店好像已经关门了。", a:"に", o:["に","が","を","と"], e:"「によると」意为「根据〜・据〜称」，表示信息来源，固定搭配「に」。" },
+  // ── を系 ──
+  { s:"川___渡って、向こう岸まで泳いだ。", t:"横渡过河，游到了对岸。", a:"を", o:["を","に","で","が"], e:"「を」表示移动经过的路径，「川を渡る」意为「穿越河流」，这是「を」的经路用法。" },
+  { s:"大学___卒業してから、就職活動を始めた。", t:"从大学毕业后，开始了求职活动。", a:"を", o:["を","に","で","が"], e:"「を卒業する」是固定搭配，表示离开某机构・完成某阶段，使用「を」。" },
+  { s:"彼は会社___辞めて、起業することにした。", t:"他辞掉了公司工作，决定自己创业。", a:"を", o:["を","に","で","が"], e:"「会社を辞める」固定搭配「を」，表示脱离某组织或工作岗位。" },
+  { s:"空___飛ぶ鳥を眺めながら、ぼんやりと考えた。", t:"一边望着飞翔在天空中的鸟，一边发着呆想事情。", a:"を", o:["を","に","で","の"], e:"「空を飞ぶ」中「を」表示移动的经过空间（经路用法），不是「で」（场所）。" },
+  { s:"彼女は故郷___離れ、東京で新しい生活を始めた。", t:"她离开故乡，在东京开始了新的生活。", a:"を", o:["を","に","で","から"], e:"「〜を離れる」固定搭配「を」，表示离开某个地点或场所。" },
+  // ── で系・に系（場所の対比） ──
+  { s:"図書館___勉強するのが、彼女の日課だ。", t:"在图书馆学习是她每天的例行习惯。", a:"で", o:["で","に","を","が"], e:"「で」表示动作发生的场所（行为场所）。「に」表示存在位置，这里是学习行为，故用「で」。" },
+  { s:"椅子___座ったまま、彼は眠ってしまった。", t:"他就那样坐在椅子上睡着了。", a:"に", o:["に","で","を","へ"], e:"「〜に座る」固定搭配「に」，表示附着・接触的位置。「椅子で座る」不自然。" },
+  { s:"冷蔵庫___牛乳が入っている。", t:"冰箱里装着牛奶。", a:"に", o:["に","で","を","が"], e:"「〜に〜がある/いる/入っている」表示存在位置时使用「に」，不用「で」。" },
+  { s:"公園___子供たちが元気に遊んでいる。", t:"孩子们在公园里活泼地玩耍着。", a:"で", o:["で","に","を","へ"], e:"「遊ぶ」是行为动词，表示动作发生的场所用「で」。「公園に」表示公园的存在位置。" },
+  { s:"駅のホーム___電車を待っていた。", t:"在车站站台等着电车。", a:"で", o:["で","に","を","へ"], e:"「待つ」是行为，「で」表示行为发生的场所。若是「電車がホームに止まる」则用「に」（到达）。" },
+  // ── から・より・まで ──
+  { s:"東京___大阪まで、新幹線で約2時間かかる。", t:"从东京到大阪，乘新干线大约需要2小时。", a:"から", o:["から","を","で","に"], e:"「〜から〜まで」是「从〜到〜」的固定搭配，「から」表示起点。" },
+  { s:"この映画は原作___比べて、ストーリーが大幅に変わっている。", t:"与原著相比，这部电影的故事情节发生了很大变化。", a:"に", o:["に","と","より","で"], e:"「〜に比べて」是「与〜相比」的复合助词，「より」也可以表比较但接法不同。" },
+  { s:"彼女は私___3歳年上だ。", t:"她比我大3岁。", a:"より", o:["より","から","に","で"], e:"「〜より〜だ」表示比较基准，意为「比〜更〜」，固定搭配「より」。" },
+  { s:"締め切りは来週の月曜日___です。", t:"截止日期是下周一之前。", a:"までに", o:["までに","まで","に","で"], e:"「〜までに」表示期限（在〜之前完成），「〜まで」表示持续到〜。两者意思不同，注意区分。" },
+  { s:"子供の頃___ずっと、この町に住んでいる。", t:"从小时候起一直住在这个小镇。", a:"から", o:["から","に","で","より"], e:"「〜からずっと」意为「从〜一直（持续到现在）」，「から」表示时间起点。" },
+  // ── と系 ──
+  { s:"友達___一緒に映画を見に行った。", t:"和朋友一起去看了电影。", a:"と", o:["と","に","で","が"], e:"「〜と一緒に」是「和〜一起」的固定搭配，伴随对象用「と」。" },
+  { s:"彼女は「行きたくない」___言った。", t:"她说了「不想去」。", a:"と", o:["と","に","を","が"], e:"「〜と言う」是引用固定搭配，引用内容后接「と」，这是「と」的引用用法。" },
+  { s:"試験の結果___関係なく、全力を尽くすことが大切だ。", t:"不管考试结果如何，尽力而为才是最重要的。", a:"に", o:["に","と","が","を"], e:"「に関係なく」意为「与〜无关」，是复合助词，固定搭配「に」。" },
+  { s:"彼は医者___なるために、医学部を受験した。", t:"为了成为医生，他参加了医学院的入学考试。", a:"に", o:["に","と","が","へ"], e:"「〜になる」表示身份・状态的变化，职业变化固定搭配「に」，不用「と」。" },
+  // ── は・が・も ──
+  { s:"この問題___難しすぎて、私には解けない。", t:"这道题太难了，我解不出来。", a:"は", o:["は","が","も","を"], e:"「〜は〜すぎる」的「は」作话题提示，将「这道题」提出作为话题中心来强调。" },
+  { s:"彼___来るかどうか、まだわからない。", t:"他来不来，目前还不知道。", a:"が", o:["が","は","を","に"], e:"「〜が来る」的「が」是主语标记。在「〜かどうかわからない」从句中，主语用「が」。" },
+  { s:"日本語___英語も話せる彼女は、通訳として働いている。", t:"既会说日语又会说英语的她，作为翻译工作着。", a:"も", o:["も","と","や","に"], e:"「〜も〜も」是「既〜又〜」的并列结构，「も」表示追加・并列关系。" },
+  { s:"彼女___そんなことを言うとは、信じられない。", t:"连她都说出那种话，真令人难以置信。", a:"が", o:["が","は","を","に"], e:"这里「が」表示强调，有「想不到连她都〜」的惊讶语气，比「は」更有强调感。" },
+  { s:"この店___他の店に比べて、サービスがいい。", t:"这家店与其他店相比，服务更好。", a:"は", o:["は","が","を","に"], e:"「〜は〜に比べて」句型中，「は」对「这家店」进行话题提示，再与其他店对比。" },
+  // ── しか・だけ・さえ ──
+  { s:"彼女___しか、この秘密を知らない。", t:"只有她一个人知道这个秘密。", a:"だけが", o:["だけが","にしか","だけに","のみが"], e:"「〜だけが知っている」和「〜にしか知らない（否定）」意思相同，此处选项为肯定句，故选「だけが」。" },
+  { s:"もう少し時間___あれば、完成できたのに。", t:"如果再有多一点时间就好了，就能完成了。", a:"さえ", o:["さえ","でも","だけ","しか"], e:"「〜さえあれば」意为「只要有〜就行了」，表示最低条件，N2重要用法。" },
+  { s:"疲れていたので、夕食___食べずに寝てしまった。", t:"因为太累了，连晚饭都没吃就睡着了。", a:"も", o:["も","を","さえ","だけ"], e:"「夕食も食べずに」意为「连晚饭都没吃」，「も」表示强调程度（连〜都没有）。" },
+  // ── ながら・において応用 ──
+  { s:"彼は音楽を聴き___、レポートを書いた。", t:"他一边听音乐，一边写报告。", a:"ながら", o:["ながら","つつ","まま","けど"], e:"「〜ながら」意为「一边〜一边〜」，表示两个动作同时进行。「つつ」也可以，但「ながら」更口语常用。" },
+  { s:"この研究___おける最大の発見は、新元素の確認だ。", t:"这项研究中最大的发现，是新元素的确认。", a:"に", o:["に","を","で","の"], e:"「〜における」是「において」的连体形，修饰名词时使用，意为「在〜中的」。" },
+  { s:"親___反対されても、自分の夢を諦めたくない。", t:"即便遭到父母反对，我也不想放弃自己的梦想。", a:"に", o:["に","を","が","で"], e:"「親に反対される」是被动句，「に」表示动作的主体（父母）。" }
+];
+
+// State
+let mode = 'normal';       // 'normal' | 'wrong'
+let queue = [];            // current 10-question set
+let idx = 0;
+let score = { correct: 0, total: 0 };
+let wrongBank = [];        // accumulated wrong answers
+
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnNormal').className = 'mode-btn' + (m==='normal'?' active':'');
+  document.getElementById('btnWrong').className  = 'mode-btn' + (m==='wrong'?' wrong-active':'');
+  score = { correct:0, total:0 };
+  document.getElementById('scoreBox').style.display = 'none';
+  document.getElementById('progressBar').style.display = 'none';
+  idx = 0;
+  document.getElementById('nextWrap').style.display = 'none';
+  if (m === 'wrong') {
+    if (wrongBank.length === 0) { showEmpty(); return; }
+    queue = shuffle(wrongBank).slice(0, Math.min(10, wrongBank.length));
+  } else {
+    queue = shuffle(ALL_Q).slice(0, 10);
+  }
+  render();
+}
+
+function render() {
+  document.getElementById('nextWrap').style.display = 'none';
+  const card = document.getElementById('card');
+  card.className = 'card';
+
+  if (idx >= queue.length) { showDone(); return; }
+
+  const q = queue[idx];
+  const opts = shuffle(q.o);
+  const parts = q.s.split('___');
+  const isWrong = mode === 'wrong';
+
+  setTimeout(() => {
+    card.innerHTML = `
+      <div class="badge ${isWrong?'wrong-badge':''}">
+        <span>${isWrong?'❌ 错题练习':'📝 助词练习'}</span>
+        <span class="qnum ${isWrong?'':''}">第 ${idx+1} / ${queue.length} 题</span>
+      </div>
+      <div class="sentence">${esc(parts[0])}<span class="blank" id="blank">${esc(q.a)}</span>${esc(parts[1]||'')}</div>
+      <div class="translation" id="trans">（答题后显示中文翻译）</div>
+      <div class="options">
+        ${opts.map(o=>`<button class="opt" onclick="pick('${esc(o)}')">${esc(o)}</button>`).join('')}
+      </div>
+      <div id="exp" style="display:none"></div>
+    `;
+    card.className = 'card show';
+  }, 80);
+}
+
+function pick(chosen) {
+  const q = queue[idx];
+  const correct = chosen === q.a;
+  score.total++;
+  if (correct) score.correct++;
+  else {
+    // add to wrong bank if not already present
+    if (!wrongBank.find(x => x.s === q.s)) wrongBank.push(q);
+  }
+
+  // Style options
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.a) b.classList.add('correct');
+    else if (b.textContent === chosen) b.classList.add('wrong');
+    else b.classList.add('faded');
+  });
+
+  // Reveal blank
+  document.getElementById('blank').classList.add('revealed');
+
+  // Show translation
+  const trans = document.getElementById('trans');
+  trans.textContent = '🇨🇳 ' + q.t;
+  trans.className = 'translation shown';
+
+  // Explanation
+  const exp = document.getElementById('exp');
+  exp.style.display = 'block';
+  exp.className = 'explanation ' + (correct?'correct-bg':'wrong-bg');
+  exp.innerHTML = `<div class="exp-label ${correct?'c':'w'}">${correct?'✅ 正确！':'❌ 正确答案是「'+esc(q.a)+'」'}</div><div>${esc(q.e)}</div>`;
+
+  updateScore();
+  document.getElementById('nextWrap').style.display = 'flex';
+  document.getElementById('nextBtn').textContent = idx+1 >= queue.length ? '查看结果 →' : '下一题 →';
+}
+
+function nextQuestion() { idx++; render(); }
+
+function updateScore() {
+  if (!score.total) return;
+  const pct = Math.round(score.correct/score.total*100);
+  document.getElementById('scoreBox').style.display = 'block';
+  document.getElementById('progressBar').style.display = 'block';
+  const snum = document.getElementById('scoreNum');
+  snum.textContent = pct+'%';
+  snum.style.color = pct>=70?'#4A7C59':'#C0392B';
+  document.getElementById('scoreDen').textContent = `${score.correct}/${score.total}`;
+  const fill = document.getElementById('progressFill');
+  fill.style.width = pct+'%';
+  fill.style.background = pct>=70?'#4A7C59':'#C0392B';
+}
+
+function showDone() {
+  document.getElementById('nextWrap').style.display = 'none';
+  const pct = Math.round(score.correct/score.total*100);
+  const emoji = pct>=80?'🎉':pct>=60?'👍':'💪';
+  const msg = pct>=80?'太厉害了！':pct>=60?'继续加油！':'再挑战一次！';
+  const wrongCount = score.total - score.correct;
+  const card = document.getElementById('card');
+  card.innerHTML = `
+    <div class="done-card">
+      <div class="done-emoji">${emoji}</div>
+      <div class="done-title">${msg}</div>
+      <div class="done-sub">
+        正确率 ${pct}%<br>
+        答对 ${score.correct} / ${score.total} 题<br>
+        ${wrongCount>0?`错题已记录 ${wrongBank.length} 道`:'全部答对，错题库清零！'}
+      </div>
+      <div class="done-actions">
+        <button class="btn-dark" onclick="setMode('normal')">🔀 再来10题</button>
+        ${wrongBank.length>0?`<button class="btn-red" onclick="setMode('wrong')">❌ 错题练习（${wrongBank.length}题）</button>`:''}
+      </div>
+    </div>`;
+  card.className = 'card show';
+  document.getElementById('scoreBox').style.display = 'none';
+  document.getElementById('progressBar').style.display = 'none';
+}
+
+function showEmpty() {
+  const card = document.getElementById('card');
+  card.innerHTML = `
+    <div class="empty-wrap">
+      <div class="empty-emoji">🎊</div>
+      <div>暂时没有错题！</div>
+      <div style="font-size:12px;color:#bbb;">先去练习模式答题吧</div>
+    </div>`;
+  card.className = 'card show';
+}
+
+// Init
+setMode('normal');
+</script>
+
+</body>
+</html>
